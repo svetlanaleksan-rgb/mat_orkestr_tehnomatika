@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математический оркестр — Озвучивание графиков линейных функций</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #4a148c;
+            --accent: #ff6f00;
+            --light: #f5f5f5;
+            --dark: #212121;
+            --gradient: linear-gradient(135deg, #1a237e 0%, #4a148c 50%, #6a1b9a 100%);
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: #fff;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            background: var(--gradient);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 60px,
+                    rgba(255,255,255,0.03) 60px,
+                    rgba(255,255,255,0.03) 61px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 60px,
+                    rgba(255,255,255,0.03) 60px,
+                    rgba(255,255,255,0.03) 61px
+                );
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .hero .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            max-width: 700px;
+        }
+
+        .hero-question {
+            background: rgba(255,255,255,0.1);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.5rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 1.1rem;
+            font-style: italic;
+            max-width: 750px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+
+        .hero-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            animation: bounce 2s infinite;
+            font-size: 1.5rem;
+            opacity: 0.6;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        /* ===== SECTIONS ===== */
+        section {
+            padding: 4rem 2rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title p {
+            color: #666;
+            font-size: 1.05rem;
+        }
+
+        .section-title .line {
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            margin: 0.8rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* ===== PROBLEM ===== */
+        .problem-section {
+            background: var(--light);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .problem-text h3 {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .problem-text p {
+            margin-bottom: 1rem;
+            color: #444;
+        }
+
+        .problem-visual {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+
+        .problem-visual .formula {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .problem-visual .arrow {
+            font-size: 2rem;
+            color: var(--accent);
+            margin: 0.5rem 0;
+        }
+
+        .problem-visual .sound {
+            font-size: 1.5rem;
+        }
+
+        /* ===== STAGES ===== */
+        .stages-section {
+            background: #fff;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gradient);
+            border-radius: 2px;
+        }
+
+        .stage-card {
+            position: relative;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s;
+        }
+
+        .stage-card:hover {
+            transform: translateX(5px);
+        }
+
+        .stage-card::before {
+            content: '';
+            position: absolute;
+            left: -2.35rem;
+            top: 1.8rem;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 3px var(--accent);
+        }
+
+        .stage-number {
+            display: inline-block;
+            background: var(--gradient);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stage-card h3 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stage-card .time {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .stage-card p {
+            color: #555;
+            margin-top: 0.5rem;
+        }
+
+        .stage-artifact {
+            margin-top: 0.8rem;
+            padding: 0.6rem 1rem;
+            background: #f0f4ff;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .stage-artifact strong {
+            color: var(--accent);
+        }
+
+        /* ===== PRODUCT ===== */
+        .product-section {
+            background: var(--light);
+        }
+
+        .product-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-card h3 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .product-card p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* ===== CASE ===== */
+        .case-section {
+            background: var(--gradient);
+            color: #fff;
+        }
+
+        .case-box {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 16px;
+            padding: 2.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .case-box .role {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .case-box p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        .case-box .deadline {
+            display: inline-block;
+            margin-top: 1.5rem;
+            background: var(--accent);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+        }
+
+        /* ===== ROLES ===== */
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .role-card {
+            background: #fff;
+            border: 2px solid #e8eaf6;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .role-card:hover {
+            border-color: var(--primary);
+        }
+
+        .role-card .emoji {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .role-card h4 {
+            color: var(--primary);
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .role-card p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* ===== MATERIALS ===== */
+        .materials-section {
+            background: var(--light);
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .material-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid var(--accent);
+        }
+
+        .material-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .material-card p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .material-card .tag {
+            display: inline-block;
+            background: #e8eaf6;
+            color: var(--primary);
+            font-size: 0.7rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            margin-top: 0.5rem;
+        }
+
+        /* ===== COMPETENCIES ===== */
+        .comp-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .comp-table th {
+            background: var(--primary);
+            color: #fff;
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .comp-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        .comp-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comp-table tr:hover td {
+            background: #f8f9ff;
+        }
+
+        /* ===== ASSESSMENT ===== */
+        .assessment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .metric-list {
+            list-style: none;
+        }
+
+        .metric-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-list li:last-child {
+            border-bottom: none;
+        }
+
+        .metric-value {
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 700;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .rubric-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .rubric-table th {
+            background: var(--secondary);
+            color: #fff;
+            padding: 0.7rem;
+        }
+
+        .rubric-table td {
+            padding: 0.6rem 0.7rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--dark);
+            color: #fff;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        footer p {
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        footer .program-name {
+            font-size: 0.8rem;
+            opacity: 0.5;
+            margin-top: 0.5rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .problem-grid,
+            .assessment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            section {
+                padding: 2.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <div class="hero-badge">Информатика × Математика × Музыка</div>
+    <h1>🎻 Математический оркестр</h1>
+    <p class="subtitle">Озвучивание графиков линейных функций: каждая прямая становится мелодией, а коэффициенты k и b — слышны без объяснений</p>
+    <div class="hero-question">
+        «Как превратить набор графиков линейных функций в многоголосную музыкальную композицию, где каждая прямая "звучит" своей мелодией?»
+    </div>
+    <div class="hero-meta">
+        <span>👥 7–8 класс (13–14 лет)</span>
+        <span>🕐 3 занятия × 45 минут</span>
+        <span>📍 Кабинет информатики + актовый зал</span>
+        <span>🎯 Продукт: аудиофайл + партитура</span>
+    </div>
+    <div class="scroll-hint">▼</div>
+</section>
+
+<!-- ===== PROBLEM ===== -->
+<section class="problem-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Проблема</h2>
+            <p>Почему это занятие необходимо</p>
+            <div class="line"></div>
+        </div>
+        <div class="problem-grid">
+            <div class="problem-text">
+                <h3>Напряжение</h3>
+                <p>Ученики 7–8 класса умеют строить графики линейных функций, но воспринимают их как абстрактные «линии на бумаге». Они не видят связи коэффициентов k и b с реальным поведением величины.</p>
+                <p>На уроках музыки дети работают со звуком, но не связывают числовые закономерности с тем, что слышат. Для них «звук» и «график» живут в разных мирах.</p>
+                <p>Решение «в одно действие» невозможно: нужно интерпретировать математические параметры, сопоставить их с музыкальными, запрограммировать генерацию звука и собрать многоголосную композицию.</p>
+            </div>
+            <div class="problem-visual">
+                <div class="formula">y = kx + b</div>
+                <div class="arrow">⬇ преобразование ⬇</div>
+                <div class="sound">🎵 🎶 🎹 🎷 🎺</div>
+                <p style="margin-top:1rem; color:#666; font-size:0.9rem;">
+                    k → скорость изменения высоты тона<br>
+                    b → стартовая нота<br>
+                    Δx → длительность ноты
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== STAGES ===== -->
+<section class="stages-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Этапы занятия</h2>
+            <p>Три спринта — от формулы до премьеры</p>
+            <div class="line"></div>
+        </div>
+        <div class="timeline">
+            <div class="stage-card">
+                <span class="stage-number">СПРИНТ 1</span>
+                <h3>🎼 «Настройка оркестра»</h3>
+                <span class="time">45 минут</span>
+                <p>Команды получают 5 функций, вычисляют таблицы значений (шаг Δx = 1, 8 точек), заполняют таблицу соответствий «k → интервал, b → стартовая MIDI-нота», строят графики в GeoGebra.</p>
+                <div class="stage-artifact">
+                    <strong>Артефакт:</strong> заполненные таблицы точек + таблица соответствий + скриншоты графиков
+                </div>
+            </div>
+            <div class="stage-card">
+                <span class="stage-number">СПРИНТ 2</span>
+                <h3>🔧 «Репетиция одного голоса»</h3>
+                <span class="time">45 минут</span>
+                <p>Ученики открывают шаблон <code>template.py</code>, в цикле <code>for</code> заносят точки, вычисляют MIDI-ноту = b + k·x (с clamp 0–127), генерируют MIDI-файл одной функции, слушают и корректируют.</p>
+                <div class="stage-artifact">
+                    <strong>Артефакт:</strong> MIDI-файл одного голоса + чек-лист «что работает / что нет»
+                </div>
+            </div>
+            <div class="stage-card">
+                <span class="stage-number">СПРИНТ 3</span>
+                <h3>🎤 «Сборка оркестра и премьера»</h3>
+                <span class="time">45 минут</span>
+                <p>Объединяют 3–5 голосов в многодорожечный MIDI, конвертируют в WAV/MP3, собирают визуальную партитуру, пишут обоснование. Защита перед классом: воспроизведение трека + ответы на вопросы.</p>
+                <div class="stage-artifact">
+                    <strong>Артефакт:</strong> итоговый аудиофайл + визуальная партитура + обоснование
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PRODUCT ===== -->
+<section class="product-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Предмет результата</h2>
+            <p>Что создают ученики</p>
+            <div class="line"></div>
+        </div>
+        <div class="product-cards">
+            <div class="product-card">
+                <div class="icon">🎵</div>
+                <h3>Аудиофайл композиции</h3>
+                <p>Формат .wav / .mp3, длительность 20–40 секунд, минимум 3 голоса-функции. Каждый голос — озвученная линейная функция y = kx + b.</p>
+            </div>
+            <div class="product-card">
+                <div class="icon">📊</div>
+                <h3>Визуальная партитура</h3>
+                <p>Лист, на котором графики функций совмещены с нотной записью. Видно: наклон = направление мелодии, сдвиг = транспозиция.</p>
+            </div>
+            <div class="product-card">
+                <div class="icon">💻</div>
+                <h3>Рабочий скрипт</h3>
+                <p>Python-код на базе библиотеки <code>midiutil</code>, генерирующий MIDI из таблицы точек. Запускается и воспроизводится.</p>
+            </div>
+            <div class="product-card">
+                <div class="icon">🗣️</div>
+                <h3>Обоснование выбора</h3>
+                <p>Текст (3–5 предложений): почему выбраны именно эти функции, как k слышен в мелодии, что произойдёт при сдвиге b.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CASE ===== -->
+<section class="case-section">
+    <div class="container">
+        <div class="section-title" style="color:#fff;">
+            <h2 style="color:#fff;">Кейс для учеников</h2>
+            <p style="color:rgba(255,255,255,0.7);">Так звучит задание от «заказчика»</p>
+            <div class="line"></div>
+        </div>
+        <div class="case-box">
+            <div class="role">🎭 Вы — команда звуковых инженеров школьной филармонии</div>
+            <p>Директор филармонии хочет провести необычный концерт для родителей: каждый музыкальный голос должен быть <strong>графиком линейной функции</strong>, чтобы зритель одновременно <em>видел</em> математику и <em>слышал</em> её.</p>
+            <p style="margin-top:1rem;">Соберите многоголосную аудиокомпозицию (минимум 3 голоса-функции) и визуальную партитуру. На защите дайте обоснованный ответ: почему вы выбрали именно эти функции и как коэффициент k слышен в мелодии.</p>
+            <div class="deadline">⏱ Срок: 3 занятия × 45 минут</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ROLES ===== -->
+<section>
+    <div class="container">
+        <div class="section-title">
+            <h2>Роли в команде</h2>
+            <p>Каждый участник — зона ответственности</p>
+            <div class="line"></div>
+        </div>
+        <div class="roles-grid">
+            <div class="role-card">
+                <div class="emoji">📐</div>
+                <h4>Аналитик</h4>
+                <p>Вычисляет таблицы значений, проверяет k и b</p>
+            </div>
+            <div class="role-card">
+                <div class="emoji">🎧</div>
+                <h4>Звукорежиссёр</h4>
+                <p>Подбирает ноты, темп, динамику голосов</p>
+            </div>
+            <div class="role-card">
+                <div class="emoji">⚙️</div>
+                <h4>Инженер-программист</h4>
+                <p>Пишет и отлаживает код генерации MIDI</p>
+            </div>
+            <div class="role-card">
+                <div class="emoji">📋</div>
+                <h4>Координатор</h4>
+                <p>Следит за временем, заполняет рабочий лист</p>
+            </div>
+            <div class="role-card">
+                <div class="emoji">🎤</div>
+                <h4>Спикер</h4>
+                <p>Готовит обоснование, ведёт защиту</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== MATERIALS ===== -->
+<section class="materials-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Материалы</h2>
+            <p>Всё, что нужно для проведения занятия</p>
+            <div class="line"></div>
+        </div>
+        <div class="materials-grid">
+            <div class="material-card">
+                <h4>📄 Рабочий лист</h4>
+                <p>«Партитура оркестра: от графика к звуку» — 4 блока: таблицы точек, соответствия, чек-лист кода, обоснование.</p>
+                <span class="tag">для учеников</span>
+            </div>
+            <div class="material-card">
+                <h4>🐍 Шаблон кода</h4>
+                <p><code>template.py</code> — заготовка скрипта генерации MIDI на Python (библиотека midiutil). Ученики дополняют цикл.</p>
+                <span class="tag">инструмент</span>
+            </div>
+            <div class="material-card">
+                <h4>🔑 Ключи и ответы</h4>
+                <p><code>answers_stage1-3.xlsx</code> + эталонный <code>example_orchestra.mid</code>. Хранение: папка «ключи/» на ПК.</p>
+                <span class="tag">для учителя</span>
+            </div>
+            <div class="material-card">
+                <h4>🛠 broken_orchestra.py</h4>
+                <p>Скрипт с 4 заложенными ошибками для практического кейса (п. 10.2). Команды ищут и исправляют.</p>
+                <span class="tag">КИМ</span>
+            </div>
+            <div class="material-card">
+                <h4>📐 Справка по теме</h4>
+                <p>«Линейная функция и звук: таблица соответствий» (1 стр.) — связь k, b, Δx с параметрами MIDI.</p>
+                <span class="tag">справка</span>
+            </div>
+            <div class="material-card">
+                <h4>🌐 GeoGebra</h4>
+                <p>Онлайн-визуализация графиков для партитуры. Замена: миллиметровая бумага + линейка.</p>
+                <span class="tag">инструмент</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== COMPETENCIES ===== -->
+<section>
+    <div class="container">
+        <div class="section-title">
+            <h2>Матрица компетенций</h2>
+            <p>Что получает ученик — и как это видно в продукте</p>
+            <div class="line"></div>
+        </div>
+        <table class="comp-table">
+            <thead>
+                <tr>
+                    <th>Компетенция</th>
+                    <th>Действие ученика</th>
+                    <th>Наблюдаемый индикатор</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Математическое моделирование</td>
+                    <td>Переводит k, b в звуковые параметры</td>
+                    <td>Таблица соответствий в Блоке Б — 0 ошибок</td>
+                </tr>
+                <tr>
+                    <td>Алгоритмическое мышление</td>
+                    <td>Пишет цикл генерации нот</td>
+                    <td>Рабочий скрипт генерирует MIDI без ошибок</td>
+                </tr>
+                <tr>
+                    <td>Работа с данными</td>
+                    <td>Вычисляет и проверяет 8 точек</td>
+                    <td>Расхождения ручной счёт vs программа = 0</td>
+                </tr>
+                <tr>
+                    <td>Музыкальная грамотность</td>
+                    <td>Подбирает темп, динамику</td>
+                    <td>≥ 3 голоса без «столкновений» нот</td>
+                </tr>
+                <tr>
+                    <td>Критическое мышление</td>
+                    <td>Обосновывает выбор функций</td>
+                    <td>≥ 3 аргумента в Блоке Г</td>
+                </tr>
+                <tr>
+                    <td>Работа с ИИ</td>
+                    <td>Использует ИИ осознанно</td>
+                    <td>Лог запросов + отметка «Проверено: да»</td>
+                </tr>
+                <tr>
+                    <td>Кооперация</td>
+                    <td>Проходит этапы командой</td>
+                    <td>Доска спринта закрыта в срок</td>
+                </tr>
+                <tr>
+                    <td>Коммуникация</td>
+                    <td>Представляет продукт</td>
+                    <td>Ответы ≥ на 2 вопроса на защите</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ===== ASSESSMENT ===== -->
+<section class="materials-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Оценка</h2>
+            <p>Метрики эффективности занятия и рубрикатор проектов</p>
+            <div class="line"></div>
+        </div>
+        <div class="assessment-grid">
+            <div>
+                <h3 style="margin-bottom:1rem; color:var(--primary);">📈 Метрики занятия</h3>
+                <ul class="metric-list">
+                    <li>
+                        <span>Аудиофайл ≥ 3 голоса, воспроизводится</span>
+                        <span class="metric-value">≥ 90%</span>
+                    </li>
+                    <li>
+                        <span>Таблица соответствий без ошибок</span>
+                        <span class="metric-value">≥ 80%</span>
+                    </li>
+                    <li>
+                        <span>Аргументов в обосновании</span>
+                        <span class="metric-value">≥ 3</span>
+                    </li>
+                    <li>
+                        <span>Проверка результата ИИ</span>
+                        <span class="metric-value">≥ 85%</span>
+                    </li>
+                    <li>
+                        <span>Команд уложились в тайминг</span>
+                        <span class="metric-value">≥ 75%</span>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3 style="margin-bottom:1rem; color:var(--primary);">⭐ Рубрикатор (макс. 15 баллов)</h3>
+                <table class="rubric-table">
+                    <thead>
+                        <tr>
+                            <th>Критерий</th>
+                            <th>«3 балла»</th>
+                            <th>Балл</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Достоверность математики</td><td>5 функций, 0 ошибок в точках</td><td>0–3</td></tr>
+                        <tr><td>Корректность кода</td><td>MIDI генерируется, clamp работает</td><td>0–3</td></tr>
+                        <tr><td>Качество продукта</td><td>≥ 20 с, ≥ 3 голоса, партитура</td><td>0–3</td></tr>
+                        <tr><td>Обоснованность</td><td>≥ 3 аргумента с числами k, b</td><td>0–3</td></tr>
+                        <tr><td>Качество защиты</td><td>Ответы на ≥ 2 вопроса, ≤ 5 мин</td><td>0–3</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <p><strong>«Математический оркестр»</strong> — озвучивание графиков линейных функций</p>
+    <p>Разработчик: Иванов Иван Иванович, ГБОУ СОШ № 1, г. Мытищи</p>
+    <p class="program-name">Программа повышения квалификации «Информатика в междисциплинарных проектах: Архитектура образовательных решений» • 2026</p>
+</footer>
+
+</body>
+</html>
